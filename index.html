@@ -16,114 +16,107 @@ header strong{font-size:17px;letter-spacing:.03em}
 #video{width:100%;height:100%;object-fit:cover;display:block}
 #placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#cbd5e1;background:radial-gradient(circle at center,#263449,#080d17)}
 #placeholder .symbol{font-size:48px;margin-bottom:12px}
-#overlay{position:absolute;left:50%;top:50%;width:min(72vw,360px);max-height:75%;object-fit:contain;transform:translate(-50%,-50%);opacity:.5;touch-action:none;user-select:none;-webkit-user-drag:none;display:none;pointer-events:auto}
+#overlay{position:absolute;left:50%;top:50%;width:min(72vw,360px);max-height:none;object-fit:contain;transform:translate(-50%,-50%);opacity:.5;touch-action:none;user-select:none;-webkit-user-drag:none;display:none;pointer-events:auto;transform-origin:center center}
 #hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:12px;color:#fff;background:#0009;padding:7px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
 #controls{background:var(--panel);padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);display:grid;gap:12px;z-index:5}
 .row{display:flex;align-items:center;gap:10px}
 button,.filelabel{border:0;border-radius:12px;padding:12px 14px;background:#374151;color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
 button.primary,.filelabel.primary{background:var(--accent);color:#10231d}
 button:disabled{opacity:.45}
-.filelabel{flex:1}
-.filelabel input{display:none}
-#cameraBtn{flex:1}
-#clearBtn{width:48px;padding:10px}
-.sliderline{display:grid;grid-template-columns:68px 1fr 42px;align-items:center;gap:10px;font-size:13px;color:#d1d5db}
+.filelabel{flex:1}.filelabel input{display:none}#cameraBtn{flex:1}#clearBtn{width:48px;padding:10px}
+.sliderline{display:grid;grid-template-columns:68px 1fr 48px;align-items:center;gap:10px;font-size:13px;color:#d1d5db}
 input[type=range]{width:100%;accent-color:var(--accent)}
-#opacityValue{font-variant-numeric:tabular-nums;text-align:right}
+.value{font-variant-numeric:tabular-nums;text-align:right}
 #status{font-size:11px;line-height:1.4;color:#9ca3af;text-align:center}
-@media (min-width:700px){#app{max-width:520px;margin:auto;border-left:1px solid #374151;border-right:1px solid #374151} }
+@media (min-width:700px){#app{max-width:520px;margin:auto;border-left:1px solid #374151;border-right:1px solid #374151}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header><strong>Trace Camera</strong><span style="font-size:12px;color:#9ca3af">透かし描き</span></header>
-  <main id="stage">
-    <video id="video" autoplay playsinline muted></video>
-    <div id="placeholder"><div><div class="symbol">📷</div><b>カメラを起動してください</b><p style="font-size:13px;line-height:1.6">カメラ映像に写真の絵を半透明で重ねます。<br>明るい場所で使うと描きやすくなります。</p></div></div>
-    <img id="overlay" alt="重ねて表示する画像">
-    <div id="hint">画像を選ぶと、指で位置を動かせます</div>
-  </main>
-  <section id="controls">
-    <div class="row">
-      <button id="cameraBtn" class="primary">📷 カメラを起動</button>
-      <label class="filelabel"><span>🖼️ 写真から絵を選ぶ</span><input id="imageInput" type="file" accept="image/*"></label>
-      <button id="clearBtn" title="画像を消す" aria-label="画像を消す">✕</button>
-    </div>
-    <div class="sliderline"><label for="opacity">透明度</label><input id="opacity" type="range" min="5" max="100" value="50"><span id="opacityValue">50%</span></div>
-    <div class="sliderline"><label for="scale">画像サイズ</label><input id="scale" type="range" min="25" max="180" value="100"><span id="scaleValue">100%</span></div>
-    <div id="status">カメラの利用にはHTTPS接続とカメラの許可が必要です。</div>
-  </section>
+<header><strong>Trace Camera</strong><span style="font-size:12px;color:#9ca3af">透かし描き</span></header>
+<main id="stage">
+<video id="video" autoplay playsinline muted></video>
+<div id="placeholder"><div><div class="symbol">📷</div><b>カメラを起動してください</b><p style="font-size:13px;line-height:1.6">カメラ映像に写真の絵を半透明で重ねます。<br>明るい場所で使うと描きやすくなります。</p></div></div>
+<img id="overlay" alt="重ねて表示する画像">
+<div id="hint">1本指で移動・2本指で自由に拡大縮小</div>
+</main>
+<section id="controls">
+<div class="row">
+<button id="cameraBtn" class="primary">📷 カメラを起動</button>
+<label class="filelabel"><span>🖼️ 写真から絵を選ぶ</span><input id="imageInput" type="file" accept="image/*"></label>
+<button id="clearBtn" title="画像を消す" aria-label="画像を消す">✕</button>
+</div>
+<div class="sliderline"><label for="opacity">透明度</label><input id="opacity" type="range" min="5" max="100" value="50"><span class="value" id="opacityValue">50%</span></div>
+<div class="sliderline"><label for="scale">画像サイズ</label><input id="scale" type="range" min="10" max="400" value="100"><span class="value" id="scaleValue">100%</span></div>
+<div id="status">カメラの利用にはHTTPS接続とカメラの許可が必要です。</div>
+</section>
 </div>
 <script>
-const video=document.getElementById('video');
-const placeholder=document.getElementById('placeholder');
-const overlay=document.getElementById('overlay');
-const cameraBtn=document.getElementById('cameraBtn');
-const imageInput=document.getElementById('imageInput');
-const opacity=document.getElementById('opacity');
-const opacityValue=document.getElementById('opacityValue');
-const scale=document.getElementById('scale');
-const scaleValue=document.getElementById('scaleValue');
-const status=document.getElementById('status');
-const stage=document.getElementById('stage');
-let stream=null, objectUrl=null, x=50, y=50, baseWidth=72, startX=0, startY=0, startLeft=50, startTop=50, pointers=new Map(), pinchStart=null;
-
+const video=document.getElementById('video'), placeholder=document.getElementById('placeholder'), overlay=document.getElementById('overlay');
+const cameraBtn=document.getElementById('cameraBtn'), imageInput=document.getElementById('imageInput');
+const opacity=document.getElementById('opacity'), opacityValue=document.getElementById('opacityValue');
+const scale=document.getElementById('scale'), scaleValue=document.getElementById('scaleValue');
+const status=document.getElementById('status'), stage=document.getElementById('stage');
+let stream=null, objectUrl=null, x=50, y=50, baseWidth=72;
+let pointers=new Map(), gesture=null;
 function placeOverlay(){
+  const size=baseWidth*Number(scale.value)/100;
   overlay.style.left=x+'%'; overlay.style.top=y+'%';
-  overlay.style.width='min('+(baseWidth*Number(scale.value)/100)+'vw, 520px)';
+  overlay.style.width='min('+size+'vw, 1200px)';
   overlay.style.opacity=Number(opacity.value)/100;
 }
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function midpoint(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 cameraBtn.addEventListener('click',async()=>{
   if(!navigator.mediaDevices?.getUserMedia){status.textContent='この環境ではカメラを利用できません。HTTPSのWebページをSafariで開いてください。';return;}
   try{
-    if(stream) stream.getTracks().forEach(t=>t.stop());
+    if(stream)stream.getTracks().forEach(t=>t.stop());
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
-    video.srcObject=stream; await video.play();
-    placeholder.style.display='none'; cameraBtn.textContent='✓ カメラ起動中';
-    status.textContent='画像を指でドラッグして位置調整。サイズと透明度は下のスライダーで変更できます。';
+    video.srcObject=stream;await video.play();placeholder.style.display='none';cameraBtn.textContent='✓ カメラ起動中';
+    status.textContent='1本指で移動、2本指で拡大・縮小できます。下のスライダーでも調整できます。';
   }catch(e){status.textContent='カメラを起動できませんでした。Safariのカメラ許可を確認してください。';}
 });
 imageInput.addEventListener('change',()=>{
-  const file=imageInput.files?.[0]; if(!file)return;
+  const file=imageInput.files?.[0];if(!file)return;
   if(objectUrl)URL.revokeObjectURL(objectUrl);
-  objectUrl=URL.createObjectURL(file); overlay.src=objectUrl; overlay.style.display='block';
+  objectUrl=URL.createObjectURL(file);overlay.src=objectUrl;overlay.style.display='block';
   x=50;y=50;scale.value=100;scaleValue.textContent='100%';placeOverlay();
-  status.textContent='画像を選択しました。画像をドラッグして紙やノートに合わせてください。';
+  status.textContent='画像を選択しました。1本指で移動、2本指で拡大・縮小できます。';
 });
 opacity.addEventListener('input',()=>{opacityValue.textContent=opacity.value+'%';placeOverlay();});
 scale.addEventListener('input',()=>{scaleValue.textContent=scale.value+'%';placeOverlay();});
 document.getElementById('clearBtn').addEventListener('click',()=>{
-  overlay.style.display='none'; imageInput.value='';
-  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+  overlay.style.display='none';imageInput.value='';if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
   status.textContent='画像を消しました。別の画像を選べます。';
 });
 overlay.addEventListener('pointerdown',e=>{
-  e.preventDefault(); overlay.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===1){startX=e.clientX;startY=e.clientY;startLeft=x;startTop=y;}
-  if(pointers.size===2){
-    const p=[...pointers.values()];
-    pinchStart={distance:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),scale:Number(scale.value)};
-  }
+  e.preventDefault();overlay.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...pointers.values()];
+  if(pts.length===1)gesture={kind:'move',start:pts[0],x,y};
+  else if(pts.length===2)gesture={kind:'pinch',distance:Math.max(1,distance(pts[0],pts[1])),scale:Number(scale.value),center:midpoint(pts[0],pts[1]),x,y};
 });
 overlay.addEventListener('pointermove',e=>{
-  if(!pointers.has(e.pointerId))return;
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===1){
+  if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...pointers.values()];
+  if(pts.length>=2&&gesture?.kind==='pinch'){
+    const d=distance(pts[0],pts[1]);
+    scale.value=Math.max(10,Math.min(400,gesture.scale*d/gesture.distance));
+    scaleValue.textContent=Math.round(Number(scale.value))+'%';
+    const r=stage.getBoundingClientRect(),c=midpoint(pts[0],pts[1]);
+    x=Math.max(0,Math.min(100,gesture.x+(c.x-gesture.center.x)/r.width*100));
+    y=Math.max(0,Math.min(100,gesture.y+(c.y-gesture.center.y)/r.height*100));placeOverlay();
+  }else if(pts.length===1&&gesture?.kind==='move'){
     const r=stage.getBoundingClientRect();
-    x=Math.max(0,Math.min(100,startLeft+(e.clientX-startX)/r.width*100));
-    y=Math.max(0,Math.min(100,startTop+(e.clientY-startY)/r.height*100));
-    placeOverlay();
-  }else if(pointers.size===2&&pinchStart){
-    const p=[...pointers.values()];
-    const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-    scale.value=Math.max(25,Math.min(180,pinchStart.scale*d/pinchStart.distance));
-    scaleValue.textContent=Math.round(scale.value)+'%';placeOverlay();
+    x=Math.max(0,Math.min(100,gesture.x+(pts[0].x-gesture.start.x)/r.width*100));
+    y=Math.max(0,Math.min(100,gesture.y+(pts[0].y-gesture.start.y)/r.height*100));placeOverlay();
   }
 });
-function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];startX=p.x;startY=p.y;startLeft=x;startTop=y;}}
-overlay.addEventListener('pointerup',endPointer);overlay.addEventListener('pointercancel',endPointer);
+function endPointer(e){pointers.delete(e.pointerId);const pts=[...pointers.values()];
+  if(pts.length===1)gesture={kind:'move',start:pts[0],x,y};else if(pts.length===0)gesture=null;
+}
+overlay.addEventListener('pointerup',endPointer);overlay.addEventListener('pointercancel',endPointer);overlay.addEventListener('lostpointercapture',endPointer);
 window.addEventListener('beforeunload',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());if(objectUrl)URL.revokeObjectURL(objectUrl);});
+placeOverlay();
 </script>
 </body>
 </html>
